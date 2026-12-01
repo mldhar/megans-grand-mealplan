@@ -1627,6 +1627,20 @@ svg { flex: none; }
    Everything still works and still has depth; nothing moves on
    its own and nothing follows the pointer.
    ============================================================ */
+/* ---------- fingers ----------
+   On a touch screen every control is at least 44px in the direction a
+   thumb can miss it. A mouse keeps the tighter desktop sizes. */
+@media (pointer: coarse) {
+  .mtab { min-height: 44px; }
+  .icon-btn, .tnav, .vbtn.sm { width: 44px; height: 44px; }
+  .btn-sm, .fbtn, .vbtn, .ticket-open { min-height: 44px; }
+  .btn-sm { display: inline-flex; align-items: center; justify-content: center; }
+  .kp-title { min-height: 44px; }
+  .cal-how summary { min-height: 44px; display: flex; align-items: center; }
+  .cal-how .linkish, .cal-how a { display: inline-block; padding: 12px 0; }
+  .foot-share { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
