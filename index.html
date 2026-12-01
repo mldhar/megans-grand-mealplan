@@ -361,6 +361,17 @@
 <!-- running kitchen timers, started from any step in a recipe -->
 <div class="timers" id="timers" aria-label="Kitchen timers"></div>
 
+<!-- ===================== RATE ONE AT A TIME ===================== -->
+<dialog id="rate" class="rate" aria-labelledby="rate-h">
+  <div class="rate-head">
+    <h2 id="rate-h">Rate what you cooked</h2>
+    <button type="button" class="icon-btn" id="rate-close" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div id="rate-body"></div>
+</dialog>
+
 <!-- ===================== MODAL ===================== -->
 <div id="modal" class="modal" aria-hidden="true">
   <div class="modal-scrim" data-close></div>

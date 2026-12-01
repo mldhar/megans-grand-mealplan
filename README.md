@@ -205,6 +205,10 @@ night, both are simply omitted.
   of nights already cooked but not rated, most recent first, with one tap each; the make-again
   and skip lists; and a button that copies the lot as plain text. That list is the brief
   each new month gets planned from
+- **Rate one at a time.** Keepers' "Rate all, one at a time" deals every cooked, unrated
+  night as a card, most recent first: the plate, the name, and two big buttons. Not sure
+  moves on without a verdict, Back undoes the last one, and the arrow keys do the same on
+  a keyboard. A hundred nights takes a couple of minutes
 - **Ratings on every device.** Verdicts are saved in the browser they were made in, and an
   iPhone's home-screen app keeps its own storage apart from Safari's. Send to another device
   (in Keepers) shares a link ending `#keep=oct5a12s.nov3a`, every rated night with `a` for

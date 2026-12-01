@@ -178,3 +178,75 @@ test.describe("on a phone", () => {
     expect(await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#kp-paste-in")).fontSize))).toBeGreaterThanOrEqual(16);
   });
 });
+
+test.describe("rating one at a time", () => {
+  test.use({ seed: { [VKEY]: { "oct-11": "again" } } });
+
+  test("deals unrated nights most recent first, with undo, not sure and keys", async ({ page }) => {
+    await openSite(page);
+    await settle(page.locator("#keepers-body"));
+    // by Oct 12: 30 + 30 + 11 nights have gone by, one already rated
+    await expect(page.locator("#rate-start")).toContainText("Rate all 70");
+    await page.click("#rate-start");
+    const dlg = page.locator("#rate");
+    await expect(dlg).toBeVisible();
+    await expect(dlg.locator(".rate-count")).toContainText("1 of 70");
+    const first = await page.evaluate(() => DAYS.find(d => d.day === 10).title);
+    await expect(dlg.locator("#rate-title"), "Oct 11 is rated, so Oct 10 leads").toHaveText(first);
+    await expect(dlg.locator(".card-art svg").first()).toBeVisible();
+    await expect(dlg.locator('[data-rate="back"]')).toBeDisabled();
+
+    await page.click('#rate [data-rate="again"]');
+    await expect(dlg.locator(".rate-count")).toContainText("2 of 70");
+    await page.click('#rate [data-rate="skip"]');
+    await page.click('#rate [data-rate="later"]');
+    await expect(dlg.locator(".rate-count")).toContainText("4 of 70");
+    await expect(dlg.locator(".rate-count")).toContainText("1 make again · 1 skip");
+    expect(await saved(page)).toEqual({ "oct-11": "again", "oct-10": "again", "oct-9": "skip" });
+    await expect(page.locator('.card[data-day="10"]'), "the page behind keeps up").toHaveClass(/v-again/);
+
+    // back over the not-sure, then over the skip, which takes it back
+    await page.click('#rate [data-rate="back"]');
+    await page.click('#rate [data-rate="back"]');
+    await expect(dlg.locator(".rate-count")).toContainText("2 of 70");
+    expect(await saved(page)).toEqual({ "oct-11": "again", "oct-10": "again" });
+
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowDown");
+    await expect(dlg.locator(".rate-count")).toContainText("5 of 70");
+    await page.keyboard.press("ArrowUp");
+    expect(await saved(page)).toEqual({ "oct-11": "again", "oct-10": "again", "oct-9": "again", "oct-8": "skip" });
+    expect(await page.evaluate(() => MONTH.key), "month keys are off while rating").toBe("oct");
+
+    await page.keyboard.press("Escape");
+    await expect(dlg).toBeHidden();
+    await expect(page.locator("#rate-start")).toBeFocused();
+    await expect(page.locator("#rate-start"), "what was left for later is still to rate").toContainText("Rate all 67");
+  });
+
+  test("ends with a tally", async ({ page }) => {
+    await openSite(page);
+    await page.evaluate(() => { openRate(); for (let i = 0; i < 68; i++) rateStep(i % 2 ? "skip" : "again"); rateStep("later"); });
+    await expect(page.locator("#rate .rate-count")).toContainText("70 of 70");
+    await page.click('#rate [data-rate="again"]');
+    await expect(page.locator(".rate-done")).toContainText("35 to make again, 34 to skip, 1 left for later.");
+    await page.click('#rate .rate-done [data-rate="close"]');
+    await expect(page.locator("#rate")).toBeHidden();
+    await expect(page.locator(".kp-count.again b")).toHaveText("36");
+    await expect(page.locator("#rate-start")).toContainText("Rate it, one at a time");
+  });
+});
+
+test.describe("rating on a phone", () => {
+  test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  test("the whole card and both buttons fit on a small screen", async ({ page }) => {
+    await openSite(page);
+    await page.evaluate(() => openRate());
+    for (const sel of ["#rate-close", '#rate [data-rate="again"]', '#rate [data-rate="skip"]', '#rate [data-rate="later"]']) {
+      await expect(page.locator(sel)).toBeInViewport({ ratio: 1 });
+    }
+    const h = await page.locator('#rate [data-rate="again"]').evaluate(e => e.getBoundingClientRect().height);
+    expect(h).toBeGreaterThanOrEqual(56);
+  });
+});

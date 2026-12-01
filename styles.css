@@ -1627,6 +1627,49 @@ svg { flex: none; }
    Everything still works and still has depth; nothing moves on
    its own and nothing follows the pointer.
    ============================================================ */
+/* ---------- rating one at a time ---------- */
+.rate {
+  width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 18px 20px 20px;
+  border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--bg); color: var(--ink);
+  box-shadow: var(--sh-3); overflow-y: auto; overscroll-behavior: contain;
+}
+.rate[open] { animation: rate-in .35s var(--spring); }
+.rate::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+@keyframes rate-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+html:has(.rate[open]) { overflow: hidden; }
+.rate-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.rate-head h2 { font-size: 22px; letter-spacing: -.02em; }
+.rate-prog { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.rate-prog i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .4s var(--ease); }
+.rate-count { display: flex; justify-content: space-between; gap: 10px; margin: 8px 0 12px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.rate-count b { color: var(--ink); font-weight: 600; }
+.rate-card { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; box-shadow: var(--sh-1); }
+.rate-card .card-art { aspect-ratio: 400 / 220; }
+.rate-txt { padding: 14px 16px 16px; }
+.rate-when { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.rate-when svg { color: var(--pc); flex: none; }
+.rate-txt h3 { margin-top: 6px; font-size: 24px; line-height: 1.12; letter-spacing: -.022em; min-height: 2lh; }
+.rate-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.vbtn.rate-big { justify-content: center; min-height: 58px; padding: 10px 12px; border-radius: 18px; font-size: 15.5px; }
+.vbtn.rate-big svg { width: 18px; height: 18px; }
+.vbtn.again.rate-big { background: var(--accent); border-color: var(--accent); color: #fff; }
+.vbtn.again.rate-big:hover { color: #fff; filter: brightness(1.06); }
+.rate-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.rate-foot .linkish { min-height: 44px; font-size: 14px; font-weight: 500; color: var(--ink-2); border-bottom: 0; text-decoration: underline; text-underline-offset: 3px; }
+.rate-foot .linkish:disabled { opacity: .35; text-decoration: none; }
+.rate-keys { margin-top: 4px; text-align: center; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.rate-keys kbd { font: inherit; padding: 1px 5px; margin-left: 8px; border: 1px solid var(--line-2); border-radius: 5px; color: var(--ink-2); }
+@media (hover: none) { .rate-keys { display: none; } }
+.rate-done { text-align: center; padding: 26px 6px 8px; }
+.rate-done-mark { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
+.rate-done-mark svg { width: 24px; height: 24px; }
+.rate-done h3 { margin-top: 12px; font-size: 26px; letter-spacing: -.02em; }
+.rate-done p { margin-top: 6px; color: var(--ink-2); }
+.rate-done p b { color: var(--ink); }
+.rate-done-btns { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.rate-start { margin-bottom: 14px; }
+.rate-start svg { width: 16px; height: 16px; }
+
 /* ---------- fingers ----------
    On a touch screen every control is at least 44px in the direction a
    thumb can miss it. A mouse keeps the tighter desktop sizes. */
