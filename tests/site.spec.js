@@ -212,3 +212,15 @@ test("every night in every month opens a complete recipe", async ({ page }) => {
   });
   expect(bad).toEqual([]);
 });
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  test("every control is tall enough for a thumb", async ({ page }) => {
+    await openSite(page);
+    const small = await page.evaluate(() => [...document.querySelectorAll("button, summary, .cal-how a")]
+      .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 43.5; })
+      .map(e => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}.${[...e.classList].join(".")} ${Math.round(e.getBoundingClientRect().height)}px`));
+    expect([...new Set(small)]).toEqual([]);
+    expect(await sideways(page), "sticks out past the screen").toEqual([]);
+  });
+});

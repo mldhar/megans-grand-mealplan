@@ -1207,8 +1207,8 @@ function closeModal(instant = false) {
    VERDICTS
    After a night is cooked, one tap says whether it comes back.
    Kept per night (a December repeat is judged on its own), in this
-   browser, and gathered into one list across all five months that
-   January gets planned from.
+   browser, and gathered into one list across every month that
+   the next one gets planned from.
    ============================================================ */
 const VKEY = "mealplan26:verdicts";
 let verdicts = {};
@@ -1401,7 +1401,7 @@ function renderKeepers() {
       <span class="kp-count again">${VERDICT_ICON.again}<b>${again.length}</b> make again</span>
       <span class="kp-count pass">${VERDICT_ICON.skip}<b>${skip.length}</b> skip</span>
       <span class="kp-count">${unrated.length ? `<b>${unrated.length}</b> cooked, not yet rated` : "Everything cooked so far is rated"}</span>
-      <button type="button" class="btn-sm" id="copy-verdicts"${any ? "" : " disabled"}>Copy the list for January</button>
+      <button type="button" class="btn-sm" id="copy-verdicts"${any ? "" : " disabled"}>Copy the list for next month</button>
     </div>
     <div class="kp-move">
       <span>Rated on one device, planning on another? Ratings stay in the browser they were made in.</span>
@@ -1434,7 +1434,7 @@ function renderKeepers() {
     </div>`;
 }
 
-/* plain text, ready to paste into a message: this is the brief for January */
+/* plain text, ready to paste into a message: this is the brief for the next month */
 function copyVerdicts(btn) {
   const rows = [];
   PLAN_MONTHS.forEach(m => m.days.forEach(d => { const v = verdictOf(m.key, d.day); if (v) rows.push({ m, d, v }); }));
