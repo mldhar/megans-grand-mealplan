@@ -25,7 +25,9 @@ jobs:
       - run: node tools/check.js
 
   browser:
-    runs-on: ubuntu-latest
+    # pinned: Playwright 1.56 cannot install Chromium on the 26.04 image
+    # that ubuntu-latest now points to. Move both together.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
