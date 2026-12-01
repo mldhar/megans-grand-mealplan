@@ -1419,6 +1419,7 @@ function renderKeepers() {
     <div class="kp-catch">
       <h3>Catch up on what you have cooked</h3>
       <p>One tap each. Most recent first.</p>
+      <button type="button" class="btn rate-start" id="rate-start">${VERDICT_ICON.again}Rate ${unrated.length === 1 ? "it" : `all ${unrated.length}`}, one at a time</button>
       <ul>${shownUnrated.map(quick).join("")}</ul>
       ${unrated.length > shownUnrated.length ? `<button type="button" class="btn-sm" id="catchup-more">Show all ${unrated.length}</button>` : ""}
     </div>` : ""}
@@ -1432,6 +1433,87 @@ function renderKeepers() {
         ${skip.length ? `<ul>${skip.map(line).join("")}</ul>` : `<p class="kp-empty">Nothing yet. These stay out of January.</p>`}
       </div>
     </div>`;
+}
+
+/* ---------- rating one at a time ----------
+   A hundred unrated nights is a hundred small rows to hunt down. This
+   deals them one at a time instead: the plate, the name, and two big
+   buttons, most recent first. Not sure moves on without a verdict, and
+   Back undoes the last one. The queue is fixed when it opens, so a
+   night never jumps the line while you are in it. */
+let rateQ = [], rateAt = 0, rateLog = [];
+
+function openRate() {
+  const now = today();
+  rateQ = [];
+  PLAN_MONTHS.forEach(m => m.days.forEach(d => {
+    if (atDay(d.date) < now && !verdictOf(m.key, d.day)) rateQ.push({ m, d, key: `${m.key}-${d.day}` });
+  }));
+  rateQ.reverse();
+  rateAt = 0; rateLog = [];
+  if (!rateQ.length) return;
+  renderRate();
+  $("#rate").showModal();
+}
+
+function renderRate() {
+  const host = $("#rate-body");
+  const made = rateLog.filter(l => l.v === "again").length, skipped = rateLog.filter(l => l.v === "skip").length;
+  if (rateAt >= rateQ.length) {
+    const unsure = rateLog.length - made - skipped;
+    host.innerHTML = `
+      <div class="rate-done">
+        <span class="rate-done-mark">${VERDICT_ICON.again}</span>
+        <h3>That is all of them</h3>
+        <p><b>${made}</b> to make again, <b>${skipped}</b> to skip${unsure ? `, <b>${unsure}</b> left for later` : ""}.</p>
+        <div class="rate-done-btns">
+          ${rateLog.length ? `<button type="button" class="btn ghost" data-rate="back">Back one</button>` : ""}
+          <button type="button" class="btn" data-rate="close">Done</button>
+        </div>
+      </div>`;
+    $('[data-rate="close"]', host).focus();
+    return;
+  }
+  const { m, d, key } = rateQ[rateAt];
+  host.innerHTML = `
+    <div class="rate-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${rateQ.length}" aria-valuenow="${rateAt}" aria-label="Rated so far"><i style="width:${rateAt / rateQ.length * 100}%"></i></div>
+    <p class="rate-count"><span><b>${rateAt + 1}</b> of ${rateQ.length}</span><span>${made} make again · ${skipped} skip</span></p>
+    <div class="rate-card" style="${pcVar(d.protein)}">
+      <span class="card-art">${cardArt(d)}</span>
+      <div class="rate-txt">
+        <span class="rate-when">${glyph(d.protein, 13)}${esc(d.dow)} ${shortDate(d.date)} · ${esc(PROTEINS[d.protein].label)}</span>
+        <h3 id="rate-title">${esc(d.title)}</h3>
+      </div>
+    </div>
+    <div class="rate-btns">
+      <button type="button" class="vbtn pass rate-big" data-rate="skip">${VERDICT_ICON.skip}Skip it</button>
+      <button type="button" class="vbtn again rate-big" data-rate="again">${VERDICT_ICON.again}Make again</button>
+    </div>
+    <div class="rate-foot">
+      <button type="button" class="linkish" data-rate="back"${rateLog.length ? "" : " disabled"}>Back</button>
+      <button type="button" class="linkish" data-rate="later">Not sure, or did not cook it</button>
+    </div>
+    <p class="rate-keys" aria-hidden="true"><kbd>←</kbd> skip <kbd>→</kbd> make again <kbd>↓</kbd> not sure <kbd>↑</kbd> back</p>`;
+  FX.rerun([$(".rate-card", host)], { frames: [{ opacity: 0, transform: "translateY(10px) scale(.98)" }, { opacity: 1, transform: "none" }], duration: 260 });
+  $("#rate").setAttribute("aria-describedby", "rate-title");
+}
+
+function rateStep(act) {
+  if (act === "close") return $("#rate").close();
+  if (act === "back") {
+    const last = rateLog.pop();
+    if (!last) return;
+    if (last.v) setVerdict(last.key, last.v);          // the same verdict again takes it back
+    rateAt--;
+  } else {
+    if (rateAt >= rateQ.length) return;
+    const { key } = rateQ[rateAt];
+    const v = act === "later" ? null : act;
+    if (v) setVerdict(key, v);
+    rateLog.push({ key, v });
+    rateAt++;
+  }
+  renderRate();
 }
 
 /* plain text, ready to paste into a message: this is the brief for the next month */
@@ -1817,6 +1899,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (kp) return openNight(kp.dataset.open);
     if (e.target.closest("#copy-verdicts")) return copyVerdicts(e.target.closest("#copy-verdicts"));
     if (e.target.closest("#send-verdicts")) return sendVerdicts(e.target.closest("#send-verdicts"));
+    if (e.target.closest("#rate-start")) return openRate();
+    if (e.target.closest("#rate-close")) return $("#rate").close();
+    const rb = e.target.closest("[data-rate]");
+    if (rb) return rateStep(rb.dataset.rate);
     if (e.target.closest("[data-copy-feed]")) return copyFeed(e.target.closest("[data-copy-feed]"));
     if (e.target.closest("#paste-verdicts")) {
       pasteOpen = !pasteOpen; renderKeepers();
@@ -1844,7 +1930,16 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#search").addEventListener("input", applyFilters);
   $("#search-clear").addEventListener("click", () => { $("#search").value = ""; applyFilters(); $("#search").focus(); });
 
+  // the rating screen has closed: hand focus back to what opened it
+  $("#rate").addEventListener("close", () => { ($("#rate-start") || $("#copy-verdicts"))?.focus({ preventScroll: true }); });
+  $("#rate").addEventListener("click", e => { if (e.target.id === "rate") e.target.close(); });   // a tap on the backdrop
+
   document.addEventListener("keydown", e => {
+    if ($("#rate").open) {
+      const act = { ArrowRight: "again", ArrowLeft: "skip", ArrowDown: "later", ArrowUp: "back" }[e.key];
+      if (act && !(e.metaKey || e.ctrlKey || e.altKey)) { e.preventDefault(); rateStep(act); }
+      return;
+    }
     const open = $("#modal").classList.contains("open") && !closing;
     // the tick-off rows are checkboxes in all but tag name
     if ((e.key === " " || e.key === "Enter") && e.target.classList?.contains("tickable")) {
